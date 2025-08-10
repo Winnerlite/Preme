@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Ready - Complete Offers</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .download-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .download-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .download-header h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .download-header .badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .file-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .file-info p {
+            margin: 5px 0;
+        }
+        
+        .divider {
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+        
+        .download-button {
+            display: block;
+            background: #27ae60;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 25px 0;
+            transition: all 0.3s;
+        }
+        
+        .download-button.locked {
+            background: #95a5a6;
+            cursor: not-allowed;
+            position: relative;
+        }
+        
+        .download-button.locked:after {
+            content: "\f023";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+        }
+        
+        .offer-wall {
+            margin-top: 30px;
+        }
+        
+        .offer-wall h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .offer-item {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .offer-item:hover {
+            background: #e8f4fc;
+        }
+        
+        .offer-icon {
+            width: 40px;
+            height: 40px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .offer-content {
+            flex-grow: 1;
+        }
+        
+        .offer-content h3 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+        }
+        
+        .offer-content p {
+            margin: 0;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .offer-check {
+            color: #95a5a6;
+            font-size: 20px;
+        }
+        
+        .offer-check.completed {
+            color: #27ae60;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s;
+            position: relative;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal h2 {
+            color: #e74c3c;
+            margin-top: 0;
+        }
+        
+        .modal p {
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .progress-tracker {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .progress-step {
+            width: 30px;
+            height: 30px;
+            background: #bdc3c7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            z-index: 2;
+        }
+        
+        .progress-step.active {
+            background: #3498db;
+        }
+        
+        .progress-step.completed {
+            background: #27ae60;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 2px;
+            background: #bdc3c7;
+            width: 100%;
+            z-index: 1;
+        }
+        
+        .progress-completed {
+            height: 100%;
+            background: #27ae60;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .offer-link {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="download-container">
+        <div class="download-header">
+            <h1>ChatGPT Premium-Unlimited Chatting- No subscription</h1>
+            <div class="badge">ZIP</div>
+        </div>
+        
+        <div class="file-info">
+            <p><strong>You have requested the file:</strong></p>
+            <p><strong>File Name:</strong> Chatgpt Premium.File.v2.zip</p>
+            <p><strong>Size:</strong> 0.49 MB</p>
+            <p><strong>Uploaded:</strong> 06-05-2019</p>
+            <p><strong>Last download:</strong> Aug 9th, 2025</p>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="progress-tracker">
+            <div class="progress-bar">
+                <div class="progress-completed" id="progress-completed"></div>
+            </div>
+            <div class="progress-step" id="step1">1</div>
+            <div class="progress-step" id="step2">2</div>
+            <div class="progress-step" id="step3">3</div>
+        </div>
+        
+        <a href="#" class="download-button locked" id="download-btn">BEGIN DOWNLOAD</a>
+        <p style="text-align: center; font-size: 14px; color: #95a5a6;">After completion this resource will be unlocked.</p>
+        
+        <div class="offer-wall">
+            <h2>Complete Offers to Unlock Download</h2>
+            
+            <div class="offer-item" id="offer1">
+                <a href="https://otieu.com/4/9366325" target="_blank" class="offer-link" onclick="trackOffer(1)">
+                    <div class="offer-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="offer-content">
+                        <h3>Mobile App Survey</h3>
+                        <p>Access Page and come back to complete this offer</p>
+                    </div>
+                    <div class="offer-check" id="offer-check1">
+                        <i class="far fa-circle"></i>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="offer-item" id="offer2">
+                <a href="https://pubertytechnicallyknowhow.com/tmi7yv3z3t?key=10d1f1faf8d88f843112f5d3158b918a" target="_blank" class="offer-link" onclick="trackOffer(2)">
+                    <div class="offer-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="offer-content">
+                        <h3>Search Challenge</h3>
+                        <p>Go to Page and come back to complete this offer</p>
+                    </div>
+                    <div class="offer-check" id="offer-check2">
+                        <i class="far fa-circle"></i>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="offer-item" id="offer3">
+                <a href="https://pubertytechnicallyknowhow.com/tmi7yv3z3t?key=10d1f1faf8d88f843112f5d3158b918a" target="_blank" class="offer-link" onclick="trackOffer(3)">
+                    <div class="offer-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="offer-content">
+                        <h3>Watch Video</h3>
+                        <p>Go to page and come back here to complete access ChatGpt Download</p>
+                    </div>
+                    <div class="offer-check" id="offer-check3">
+                        <i class="far fa-circle"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="offerModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2>Complete Offers to Download</h2>
+            <p>Please complete all the offers below to unlock your download. This helps support our service.</p>
+            <p>You've completed <span id="completed-count">0</span> of 3 offers.</p>
+            <button onclick="closeModal()" style="
+                background: #3498db;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+            ">Continue to Offers</button>
+        </div>
+    </div>
+    
+    <script>
+        let completedOffers = 0;
+        const totalOffers = 3;
+        const completedOffersStorageKey = 'completedOffers';
+        // Add your Google Drive download link here
+        const downloadLink = 'https://drive.google.com/file/d/1pU6MH-UQjI_HPFYf1BVAXf03y_9aaL5G/view';
+        
+        // Check localStorage for previously completed offers
+        if (localStorage.getItem(completedOffersStorageKey)) {
+            const savedOffers = JSON.parse(localStorage.getItem(completedOffersStorageKey));
+            completedOffers = savedOffers.count || 0;
+            
+            // Update UI based on saved state
+            for (let i = 1; i <= totalOffers; i++) {
+                if (savedOffers[`offer${i}`]) {
+                    markOfferAsCompleted(i);
+                }
+            }
+            
+            updateProgress();
+        }
+        
+        // Track if download button was clicked before completing offers
+        document.getElementById('download-btn').addEventListener('click', function(e) {
+            if (this.classList.contains('locked')) {
+                e.preventDefault();
+                showModal();
+            }
+        });
+        
+        function showModal() {
+            document.getElementById('offerModal').style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('offerModal').style.display = 'none';
+        }
+        
+        function trackOffer(offerNumber) {
+            // In a real implementation, you would:
+            // 1. Open the offer link in a new tab
+            // 2. Have server-side tracking to verify completion
+            // 3. Then mark as completed
+            
+            // For this demo, we'll mark as completed when clicked
+            // but in production you'd want to verify actual completion
+            setTimeout(() => {
+                markOfferAsCompleted(offerNumber);
+                saveCompletionState(offerNumber);
+            }, 1000);
+        }
+        
+        function markOfferAsCompleted(offerNumber) {
+            const offerCheck = document.getElementById(`offer-check${offerNumber}`);
+            const stepElement = document.getElementById(`step${offerNumber}`);
+            
+            // Only proceed if this offer isn't already completed
+            if (!offerCheck.classList.contains('completed')) {
+                // Mark as completed
+                offerCheck.innerHTML = '<i class="fas fa-check"></i>';
+                offerCheck.classList.add('completed');
+                
+                // Update step tracker
+                stepElement.classList.remove('active');
+                stepElement.classList.add('completed');
+                
+                // Increment completed count
+                completedOffers++;
+                document.getElementById('completed-count').textContent = completedOffers;
+                
+                // Update progress
+                updateProgress();
+                
+                // If all offers completed, unlock download
+                if (completedOffers === totalOffers) {
+                    unlockDownload();
+                }
+                
+                // Activate next step if available
+                if (offerNumber < totalOffers) {
+                    document.getElementById(`step${offerNumber + 1}`).classList.add('active');
+                }
+            }
+        }
+        
+        function updateProgress() {
+            const progressPercent = (completedOffers / totalOffers) * 100;
+            document.getElementById('progress-completed').style.width = `${progressPercent}%`;
+        }
+        
+        function unlockDownload() {
+            const downloadBtn = document.getElementById('download-btn');
+            downloadBtn.classList.remove('locked');
+            downloadBtn.textContent = 'DOWNLOAD NOW';
+            
+            // Set the href to your Google Drive link
+            downloadBtn.href = downloadLink;
+            
+            // Optional: Add UTM parameters or tracking if needed
+            // downloadBtn.href = downloadLink + '?utm_source=offerwall&utm_medium=download';
+        }
+        
+        function saveCompletionState(offerNumber) {
+            const completionData = JSON.parse(localStorage.getItem(completedOffersStorageKey)) || { count: 0 };
+            
+            completionData.count = completedOffers;
+            completionData[`offer${offerNumber}`] = true;
+            
+            localStorage.setItem(completedOffersStorageKey, JSON.stringify(completionData));
+        }
+        
+        // Initialize first step as active
+        if (completedOffers < totalOffers) {
+            const nextStep = completedOffers + 1;
+            if (nextStep <= totalOffers) {
+                document.getElementById(`step${nextStep}`).classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
